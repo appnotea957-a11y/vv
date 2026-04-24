@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TryFit MVP</title>
+  <style>
+    :root {
+      --bg: #0d1018;
+      --panel: #151a26;
+      --panel-2: #1c2333;
+      --text: #f4f7fb;
+      --muted: #aab4c5;
+      --line: #293247;
+      --accent: #8bd8bd;
+      --accent-2: #b9a3ff;
+      --danger: #ff8b8b;
+      --warn: #ffd28b;
+      --good: #92e6a7;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1d2a3f, var(--bg) 42%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    .shell { width: min(1180px, calc(100vw - 32px)); margin: 0 auto; padding: 24px 0 56px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 34px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: -.04em; font-size: 24px; }
+    .logo { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b0f16; box-shadow: var(--shadow); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; color: var(--muted); background: rgba(255,255,255,.03); }
+    .btn { border: 0; border-radius: 14px; padding: 12px 16px; cursor: pointer; font-weight: 800; color: #0d1018; background: var(--accent); transition: transform .12s ease, opacity .12s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); }
+    .btn.ghost { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+    .btn.danger { background: var(--danger); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: stretch; }
+    .hero-card, .card { background: rgba(21,26,38,.88); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); }
+    .hero-card { padding: 34px; }
+    h1 { font-size: clamp(38px, 8vw, 76px); line-height: .94; margin: 0 0 18px; letter-spacing: -.07em; }
+    h2 { margin: 0 0 16px; letter-spacing: -.04em; font-size: 28px; }
+    h3 { margin: 0 0 10px; letter-spacing: -.03em; }
+    p { color: var(--muted); line-height: 1.65; }
+    .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+    .mini { padding: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 20px; min-height: 130px; }
+    .mini b { display: block; margin-bottom: 8px; }
+    .auth-box { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); background: #0f1420; color: var(--text); border-radius: 14px; padding: 12px 13px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 88px; resize: vertical; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+    .tab { border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--muted); border-radius: 999px; padding: 11px 15px; cursor: pointer; font-weight: 800; }
+    .tab.active { background: var(--accent); color: #0d1018; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 22px; }
+    .muted { color: var(--muted); }
+    .fine { color: var(--muted); font-size: 13px; }
+    .error { color: #261010; background: var(--danger); padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; font-weight: 800; }
+    .success { color: #062411; background: var(--good); padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; font-weight: 800; }
+    .dashboard-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+    .stat strong { display: block; font-size: 28px; letter-spacing: -.04em; }
+    .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 18px; border: 1px solid var(--line); background: #0f1420; }
+    .item-card { display: grid; grid-template-columns: 82px 1fr; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.035); margin-bottom: 12px; }
+    .thumb { width: 82px; height: 82px; border-radius: 16px; background: linear-gradient(135deg, #26324a, #111827); display: grid; place-items: center; color: var(--muted); overflow: hidden; border: 1px solid var(--line); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .badge { border-radius: 999px; padding: 6px 9px; font-size: 12px; font-weight: 800; background: rgba(139,216,189,.12); border: 1px solid rgba(139,216,189,.28); color: var(--accent); }
+    .badge.gray { background: rgba(255,255,255,.05); color: var(--muted); border-color: var(--line); }
+    .fit-layout { display: grid; grid-template-columns: .95fr 1.05fr; gap: 20px; align-items: start; }
+    .avatar-stage { background: linear-gradient(180deg, #101827, #0b101a); border: 1px solid var(--line); border-radius: 28px; min-height: 520px; display: grid; place-items: center; padding: 20px; overflow: hidden; }
+    .tryon-svg { width: min(360px, 100%); height: auto; filter: drop-shadow(0 28px 35px rgba(0,0,0,.45)); }
+    .fit-card { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+    .meter { height: 11px; border-radius: 999px; background: #0c1019; overflow: hidden; border: 1px solid var(--line); }
+    .meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0; }
+    .zone { display: grid; grid-template-columns: 100px 1fr 72px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .zone:last-child { border-bottom: 0; }
+    .status-tight { color: var(--danger); }
+    .status-close { color: var(--warn); }
+    .status-good { color: var(--good); }
+    .status-relaxed, .status-loose { color: var(--accent-2); }
+    .empty { border: 1px dashed var(--line); border-radius: 20px; padding: 24px; color: var(--muted); text-align: center; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .small-list { display: grid; gap: 8px; }
+    .compare { display: grid; grid-template-columns: 52px 1fr 64px; gap: 10px; align-items: center; margin: 9px 0; }
+    .bar { height: 9px; border-radius: 999px; background: #0f1420; border: 1px solid var(--line); overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--accent); }
+    .footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 900px) {
+      .hero, .grid, .grid.three, .fit-layout, .dashboard-top { grid-template-columns: 1fr; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .shell { width: min(100vw - 20px, 1180px); }
+      .hero-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const tokenKey = "tryfit_token";
+    const state = {
+      token: localStorage.getItem(tokenKey) || "",
+      user: null,
+      avatar: null,
+      clothing: [],
+      tryOns: [],
+      activeTab: "dashboard",
+      selectedClothingId: "",
+      lastTryOn: null,
+      message: "",
+      error: ""
+    };
+
+    const app = document.getElementById("app");
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function pct(value) {
+      return Math.round((Number(value) || 0) * 100);
+    }
+
+    async function api(path, options = {}) {
+      const headers = options.headers || {};
+      headers["Content-Type"] = "application/json";
+      if (state.token) headers.Authorization = "Bearer " + state.token;
+      const res = await fetch(path, { ...options, headers });
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text }; }
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    async function fileToDataUrl(file) {
+      if (!file) return null;
+      if (!file.type.startsWith("image/")) throw new Error("Only image files are supported");
+      if (file.size > 2_800_000) throw new Error("Image is too large. Use an image under 2.8MB.");
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function refresh() {
+      if (!state.token) {
+        state.user = null;
+        state.avatar = null;
+        state.clothing = [];
+        state.tryOns = [];
+        render();
+        return;
+      }
+      try {
+        const data = await api("/api/me");
+        state.user = data.user;
+        state.avatar = data.avatar;
+        state.clothing = data.clothing || [];
+        state.tryOns = data.tryOns || [];
+      } catch (error) {
+        localStorage.removeItem(tokenKey);
+        state.token = "";
+        state.error = error.message;
+      }
+      render();
+    }
+
+    function setMessage(message) {
+      state.message = message;
+      state.error = "";
+      render();
+    }
+
+    function setError(message) {
+      state.error = message;
+      state.message = "";
+      render();
+    }
+
+    function shell(content) {
+      const auth = state.user ? `<span class="pill">${escapeHtml(state.user.email)}</span><button class="btn ghost" onclick="logout()">Logout</button>` : "";
+      return `
+        <main class="shell">
+          <nav class="nav">
+            <div class="brand"><div class="logo">TF</div><span>TryFit</span></div>
+            <div class="nav-actions">${auth}</div>
+          </nav>
+          ${state.error ? `<div class="error">${escapeHtml(state.error)}</div>` : ""}
+          ${state.message ? `<div class="success">${escapeHtml(state.message)}</div>` : ""}
+          ${content}
+          <div class="footer">MVP note: this version uses local JSON storage inside the Railway service. It is intentionally simple: no Prisma, no build framework, no external database requirement.</div>
+        </main>`;
+    }
+
+    function renderLanding() {
+      app.innerHTML = shell(`
+        <section class="hero">
+          <div class="hero-card">
+            <span class="pill">Virtual clothing try-on MVP</span>
+            <h1>See how clothes fit before buying.</h1>
+            <p>Create a simple body profile, add clothing by link, image, or barcode, and get a visual try-on with a practical fit recommendation.</p>
+            <div class="hero-grid">
+              <div class="mini"><b>Avatar</b><span class="muted">Selfie/body image inputs plus measurements.</span></div>
+              <div class="mini"><b>Clothing</b><span class="muted">Product link, image upload, barcode, material, category.</span></div>
+              <div class="mini"><b>Fit AI</b><span class="muted">Rules-based fit engine structured for real AI later.</span></div>
+            </div>
+          </div>
+          <div class="card auth-box">
+            <h2>Start</h2>
+            <p class="fine">Create an account or log in. Data stays in this app's JSON store.</p>
+            <div class="tabs">
+              <button id="signupTab" class="tab active" onclick="switchAuth('signup')">Sign up</button>
+              <button id="loginTab" class="tab" onclick="switchAuth('login')">Login</button>
+            </div>
+            <form id="authForm">
+              <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="you@example.com" required /></div>
+              <div class="field"><label>Password</label><input id="authPassword" type="password" placeholder="At least 6 characters" required /></div>
+              <button class="btn" type="submit" id="authButton">Create account</button>
+            </form>
+          </div>
+        </section>
+      `);
+      bindAuthForm();
+    }
+
+    let authMode = "signup";
+    function switchAuth(mode) {
+      authMode = mode;
+      document.getElementById("signupTab").classList.toggle("active", mode === "signup");
+      document.getElementById("loginTab").classList.toggle("active", mode === "login");
+      document.getElementById("authButton").textContent = mode === "signup" ? "Create account" : "Login";
+    }
+
+    function bindAuthForm() {
+      const form = document.getElementById("authForm");
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          const email = document.getElementById("authEmail").value;
+          const password = document.getElementById("authPassword").value;
+          const data = await api(authMode === "signup" ? "/api/signup" : "/api/login", {
+            method: "POST",
+            body: JSON.stringify({ email, password })
+          });
+          state.token = data.token;
+          localStorage.setItem(tokenKey, data.token);
+          state.user = data.user;
+          state.activeTab = "dashboard";
+          state.message = authMode === "signup" ? "Account created." : "Logged in.";
+          await refresh();
+        } catch (error) {
+          setError(error.message);
+        }
+      });
+    }
+
+    async function logout() {
+      try { await api("/api/logout", { method: "POST", body: "{}" }); } catch {}
+      localStorage.removeItem(tokenKey);
+      state.token = "";
+      state.user = null;
+      state.avatar = null;
+      state.clothing = [];
+      state.tryOns = [];
+      state.lastTryOn = null;
+      render();
+    }
+
+    function dashboardStats() {
+      const avatarScore = state.avatar ? pct(state.avatar.bodyEstimate.confidence.overall) + "%" : "0%";
+      return `
+        <div class="dashboard-top">
+          <div class="stat"><span class="muted">Avatar confidence</span><strong>${avatarScore}</strong></div>
+          <div class="stat"><span class="muted">Clothing items</span><strong>${state.clothing.length}</strong></div>
+          <div class="stat"><span class="muted">Try-ons</span><strong>${state.tryOns.length}</strong></div>
+          <div class="stat"><span class="muted">Recommended next</span><strong>${state.avatar ? "Try on" : "Avatar"}</strong></div>
+        </div>`;
+    }
+
+    function renderApp() {
+      app.innerHTML = shell(`
+        <div class="tabs">
+          ${tabButton("dashboard", "Dashboard")}
+          ${tabButton("avatar", "Avatar")}
+          ${tabButton("clothing", "Clothing")}
+          ${tabButton("tryon", "Try-on")}
+          ${tabButton("closet", "History")}
+        </div>
+        ${renderActiveTab()}
+      `);
+      bindCurrentTab();
+    }
+
+    function tabButton(key, label) {
+      return `<button class="tab ${state.activeTab === key ? "active" : ""}" onclick="openTab('${key}')">${label}</button>`;
+    }
+
+    function openTab(key) {
+      state.activeTab = key;
+      state.message = "";
+      state.error = "";
+      render();
+    }
+
+    function renderActiveTab() {
+      if (state.activeTab === "avatar") return avatarTab();
+      if (state.activeTab === "clothing") return clothingTab();
+      if (state.activeTab === "tryon") return tryOnTab();
+      if (state.activeTab === "closet") return closetTab();
+      return dashboardTab();
+    }
+
+    function dashboardTab() {
+      return `
+        ${dashboardStats()}
+        <section class="grid">
+          <div class="card">
+            <h2>Build order</h2>
+            <div class="small-list">
+              <div class="item-card"><div class="thumb">1</div><div><b>Create avatar</b><p class="fine">Add height, weight, body measurements, and optional images.</p></div></div>
+              <div class="item-card"><div class="thumb">2</div><div><b>Add clothing</b><p class="fine">Paste a product link, upload an image, or enter barcode/product details.</p></div></div>
+              <div class="item-card"><div class="thumb">3</div><div><b>Generate try-on</b><p class="fine">Pick a size and get visual fit plus recommendation.</p></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Current avatar</h2>
+            ${state.avatar ? avatarSummary() : `<div class="empty">No avatar yet. Create one first.</div><br><button class="btn" onclick="openTab('avatar')">Create avatar</button>`}
+          </div>
+        </section>`;
+    }
+
+    function avatarSummary() {
+      const m = state.avatar.bodyEstimate.measurements;
+      return `
+        <div class="badge-row"><span class="badge">${escapeHtml(state.avatar.fitPreference)} fit preference</span><span class="badge gray">${state.avatar.bodyEstimate.heightCm} cm</span><span class="badge gray">${state.avatar.bodyEstimate.weightKg} kg</span></div>
+        <div class="grid three" style="margin-top:16px">
+          ${summaryMetric("Chest", m.chestCm + " cm")}
+          ${summaryMetric("Waist", m.waistCm + " cm")}
+          ${summaryMetric("Hips", m.hipsCm + " cm")}
+          ${summaryMetric("Shoulder", m.shoulderCm + " cm")}
+          ${summaryMetric("Inseam", m.inseamCm + " cm")}
+          ${summaryMetric("Arm", m.armCm + " cm")}
+        </div>`;
+    }
+
+    function summaryMetric(label, value) {
+      return `<div class="stat"><span class="muted">${label}</span><strong>${value}</strong></div>`;
+    }
+
+    function avatarTab() {
+      const a = state.avatar;
+      const m = a?.bodyEstimate?.measurements || {};
+      return `
+        <section class="grid">
+          <div class="card">
+            <h2>Create avatar</h2>
+            <p class="fine">Use measurements if you have them. If not, the app estimates missing values from height and weight.</p>
+            <form id="avatarForm">
+              <div class="field"><label>Display name</label><input id="displayName" value="${escapeHtml(a?.displayName || "My Avatar")}" /></div>
+              <div class="grid">
+                <div class="field"><label>Height cm</label><input id="heightCm" type="number" value="${a?.bodyEstimate?.heightCm || 175}" /></div>
+                <div class="field"><label>Weight kg</label><input id="weightKg" type="number" value="${a?.bodyEstimate?.weightKg || 75}" /></div>
+              </div>
+              <div class="grid three">
+                <div class="field"><label>Chest cm</label><input id="chestCm" type="number" value="${m.chestCm || ""}" /></div>
+                <div class="field"><label>Waist cm</label><input id="waistCm" type="number" value="${m.waistCm || ""}" /></div>
+                <div class="field"><label>Hips cm</label><input id="hipsCm" type="number" value="${m.hipsCm || ""}" /></div>
+              </div>
+              <div class="grid three">
+                <div class="field"><label>Shoulder cm</label><input id="shoulderCm" type="number" value="${m.shoulderCm || ""}" /></div>
+                <div class="field"><label>Inseam cm</label><input id="inseamCm" type="number" value="${m.inseamCm || ""}" /></div>
+                <div class="field"><label>Arm cm</label><input id="armCm" type="number" value="${m.armCm || ""}" /></div>
+              </div>
+              <div class="field"><label>Fit preference</label><select id="fitPreference">
+                ${option("fitted", a?.fitPreference)}${option("regular", a?.fitPreference)}${option("relaxed", a?.fitPreference)}${option("oversized", a?.fitPreference)}
+              </select></div>
+              <div class="grid three">
+                <div class="field"><label>Selfie optional</label><input id="selfie" type="file" accept="image/*" /></div>
+                <div class="field"><label>Front body image optional</label><input id="front" type="file" accept="image/*" /></div>
+                <div class="field"><label>Side body image optional</label><input id="side" type="file" accept="image/*" /></div>
+              </div>
+              <button class="btn" type="submit">Save avatar</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Avatar preview</h2>
+            <div class="avatar-stage">${renderAvatarSvg(a, null)}</div>
+          </div>
+        </section>`;
+    }
+
+    function option(value, selected) {
+      return `<option value="${value}" ${selected === value ? "selected" : ""}>${value}</option>`;
+    }
+
+    function clothingTab() {
+      return `
+        <section class="grid">
+          <div class="card">
+            <h2>Add clothing</h2>
+            <p class="fine">No scraping dependency. Add what you know; the app classifies and builds a mock size chart.</p>
+            <form id="clothingForm">
+              <div class="field"><label>Product title</label><input id="clothTitle" placeholder="Oversized cotton hoodie" /></div>
+              <div class="field"><label>Product link</label><input id="clothUrl" placeholder="https://store.com/product/..." /></div>
+              <div class="grid">
+                <div class="field"><label>Brand</label><input id="brand" placeholder="Optional" /></div>
+                <div class="field"><label>Barcode / SKU</label><input id="barcode" placeholder="Optional" /></div>
+              </div>
+              <div class="grid">
+                <div class="field"><label>Category</label><select id="category">
+                  <option value="auto">Auto detect</option><option value="tshirt">T-shirt</option><option value="shirt">Shirt</option><option value="hoodie">Hoodie</option><option value="jacket">Jacket</option><option value="dress">Dress</option><option value="jeans">Jeans</option><option value="trousers">Trousers</option><option value="shorts">Shorts</option><option value="skirt">Skirt</option><option value="shoes">Shoes</option>
+                </select></div>
+                <div class="field"><label>Material</label><input id="material" placeholder="cotton, denim, leather, wool..." /></div>
+              </div>
+              <div class="field"><label>Notes</label><textarea id="notes" placeholder="Slim fit, oversized, stretchy, no stretch, cropped, etc."></textarea></div>
+              <div class="field"><label>Product image optional</label><input id="clothImage" type="file" accept="image/*" /></div>
+              <button class="btn" type="submit">Add clothing</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Your clothing</h2>
+            ${renderClothingList()}
+          </div>
+        </section>`;
+    }
+
+    function renderClothingList(selectable = false) {
+      if (!state.clothing.length) return `<div class="empty">No clothing items yet.</div>`;
+      return state.clothing.map(item => `
+        <div class="item-card">
+          <div class="thumb">${item.image ? `<img src="${item.image}" alt="" />` : escapeHtml(item.analysis.category)}</div>
+          <div>
+            <b>${escapeHtml(item.title)}</b>
+            <div class="fine">${escapeHtml(item.brand || "No brand")} ${item.url ? " · link added" : ""}</div>
+            <div class="badge-row">
+              <span class="badge">${escapeHtml(item.analysis.category)}</span>
+              <span class="badge gray">${escapeHtml(item.analysis.material)}</span>
+              <span class="badge gray">${escapeHtml(item.analysis.intendedFit)}</span>
+              <span class="badge gray">${escapeHtml(item.analysis.stretch)} stretch</span>
+            </div>
+            ${selectable ? `<br><button class="btn secondary" onclick="selectClothing('${item.id}')">Select</button>` : ""}
+          </div>
+        </div>`).join("");
+    }
+
+    function tryOnTab() {
+      return `
+        <section class="fit-layout">
+          <div class="card">
+            <h2>Try-on setup</h2>
+            ${!state.avatar ? `<div class="empty">Create an avatar before generating a try-on.</div><br><button class="btn" onclick="openTab('avatar')">Create avatar</button>` : ""}
+            ${state.avatar ? `
+              <div class="field"><label>Choose clothing item</label><select id="tryClothing">
+                <option value="">Select item</option>
+                ${state.clothing.map(item => `<option value="${item.id}" ${state.selectedClothingId === item.id ? "selected" : ""}>${escapeHtml(item.title)}</option>`).join("")}
+              </select></div>
+              <div class="field"><label>Size to test</label><select id="trySize">
+                <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
+              </select></div>
+              <button class="btn" onclick="generateTryOn()" ${!state.clothing.length ? "disabled" : ""}>Generate try-on</button>
+              <hr style="border-color:var(--line);margin:22px 0;border-style:solid;border-width:1px 0 0" />
+              <h3>Items</h3>
+              ${renderClothingList(true)}
+            ` : ""}
+          </div>
+          <div class="card">
+            <h2>Visual result</h2>
+            <div class="avatar-stage">${renderAvatarSvg(state.avatar, state.lastTryOn?.overlay || null)}</div>
+            ${state.lastTryOn ? renderFitResult(state.lastTryOn.fit) : `<p class="muted">Generate a try-on to see fit zones and recommendation.</p>`}
+          </div>
+        </section>`;
+    }
+
+    function selectClothing(id) {
+      state.selectedClothingId = id;
+      render();
+    }
+
+    function closetTab() {
+      if (!state.tryOns.length) return `<div class="card"><h2>Try-on history</h2><div class="empty">No try-ons yet.</div></div>`;
+      return `<div class="card"><h2>Try-on history</h2>${state.tryOns.map(t => `
+        <div class="item-card">
+          <div class="thumb">${escapeHtml(t.result.recommendedSize)}</div>
+          <div>
+            <b>${escapeHtml(t.clothingTitle)}</b>
+            <p class="fine">Recommended ${escapeHtml(t.result.recommendedSize)} · tested ${escapeHtml(t.result.chosenSize)} · confidence ${pct(t.result.confidence)}% · ${new Date(t.createdAt).toLocaleString()}</p>
+            <span class="badge">Return risk ${pct(t.result.returnRisk)}%</span>
+          </div>
+        </div>`).join("")}</div>`;
+    }
+
+    function renderFitResult(fit) {
+      return `
+        <div class="fit-card">
+          <h3>Recommendation: ${escapeHtml(fit.recommendedSize)}</h3>
+          <p>${escapeHtml(fit.summary)}</p>
+          <div class="grid">
+            <div><label>Confidence ${pct(fit.confidence)}%</label><div class="meter"><span style="width:${pct(fit.confidence)}%"></span></div></div>
+            <div><label>Return risk ${pct(fit.returnRisk)}%</label><div class="meter"><span style="width:${pct(fit.returnRisk)}%"></span></div></div>
+          </div>
+        </div>
+        <div class="fit-card">
+          <h3>Fit zones</h3>
+          ${fit.selected.zones.map(z => `<div class="zone"><b>${escapeHtml(zoneName(z.key))}</b><span class="status-${statusClass(z.status)}">${escapeHtml(z.status)}</span><span>${z.diffCm === null ? "—" : z.diffCm + " cm"}</span></div>`).join("")}
+        </div>
+        <div class="fit-card">
+          <h3>Size comparison</h3>
+          ${fit.comparison.map(c => `<div class="compare"><b>${escapeHtml(c.size)}</b><div class="bar"><span style="width:${Math.max(8, 100 - Math.min(100, c.score * 2))}%"></span></div><span class="fine">${escapeHtml(c.fit)}</span></div>`).join("")}
+        </div>`;
+    }
+
+    function zoneName(key) {
+      return { chestCm: "Chest", waistCm: "Waist", hipsCm: "Hips", shoulderCm: "Shoulders", inseamCm: "Length", armCm: "Sleeves", foot: "Foot" }[key] || key;
+    }
+
+    function statusClass(status) {
+      if (status.includes("tight")) return "tight";
+      if (status.includes("close")) return "close";
+      if (status.includes("good")) return "good";
+      if (status.includes("loose")) return "loose";
+      return "relaxed";
+    }
+
+    function renderAvatarSvg(avatar, overlay) {
+      const height = avatar?.bodyEstimate?.heightCm || 175;
+      const m = avatar?.bodyEstimate?.measurements || { chestCm: 98, waistCm: 80, hipsCm: 96, shoulderCm: 43 };
+      const shoulder = Math.max(72, Math.min(116, m.shoulderCm * 2.2));
+      const chest = Math.max(82, Math.min(140, m.chestCm * 1.05));
+      const waist = Math.max(64, Math.min(125, m.waistCm * 1.02));
+      const hips = Math.max(78, Math.min(140, m.hipsCm * 1.02));
+      const bodyScale = Math.max(.9, Math.min(1.1, height / 175));
+      const clothing = overlay ? clothingSvg(overlay, { shoulder, chest, waist, hips }) : "";
+      const tension = overlay ? tensionSvg(overlay) : "";
+      return `
+        <svg class="tryon-svg" viewBox="0 0 360 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Try-on preview">
+          <defs>
+            <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#d8b48f"/><stop offset="1" stop-color="#bc8f6a"/></linearGradient>
+            <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bd8bd"/><stop offset="1" stop-color="#b9a3ff"/></linearGradient>
+            <filter id="soft"><feDropShadow dx="0" dy="16" stdDeviation="10" flood-opacity="0.35"/></filter>
+          </defs>
+          <rect width="360" height="560" rx="34" fill="#0b101a"/>
+          <g transform="translate(180 40) scale(${bodyScale}) translate(-180 -40)" filter="url(#soft)">
+            <circle cx="180" cy="74" r="38" fill="url(#skin)"/>
+            <path d="M${180 - shoulder/2} 128 C${180 - chest/2} 160 ${180 - waist/2} 235 ${180 - waist/2} 305 C${180 - hips/2} 335 ${180 - hips/2} 370 ${180 - hips/2 + 15} 402 L${180 + hips/2 - 15} 402 C${180 + hips/2} 370 ${180 + hips/2} 335 ${180 + waist/2} 305 C${180 + waist/2} 235 ${180 + chest/2} 160 ${180 + shoulder/2} 128 Z" fill="#253044" stroke="#4a5875" stroke-width="2"/>
+            <path d="M${180 - shoulder/2} 142 C90 175 78 242 91 313" fill="none" stroke="url(#skin)" stroke-width="28" stroke-linecap="round"/>
+            <path d="M${180 + shoulder/2} 142 C270 175 282 242 269 313" fill="none" stroke="url(#skin)" stroke-width="28" stroke-linecap="round"/>
+            <path d="M154 402 C146 445 142 492 133 535" stroke="url(#skin)" stroke-width="30" stroke-linecap="round"/>
+            <path d="M206 402 C214 445 218 492 227 535" stroke="url(#skin)" stroke-width="30" stroke-linecap="round"/>
+            ${clothing}
+            ${tension}
+          </g>
+          <text x="180" y="532" text-anchor="middle" fill="#aab4c5" font-size="13">${overlay ? "Size " + escapeHtml(overlay.chosenSize) + " · recommended " + escapeHtml(overlay.recommendedSize) : "Create avatar + try on clothing"}</text>
+        </svg>`;
+    }
+
+    function clothingSvg(overlay, dims) {
+      const cat = overlay.category;
+      const fit = overlay.visualFit;
+      const loosen = fit === "loose" || fit === "oversized" ? 18 : fit === "tight" || fit === "fitted" ? -8 : 0;
+      const topW = dims.shoulder + loosen;
+      const chestW = dims.chest + loosen;
+      const waistW = dims.waist + loosen;
+      const hipW = dims.hips + loosen;
+      if (["jeans", "trousers"].includes(cat)) {
+        return `<path d="M${180 - hipW/2} 310 L${180 + hipW/2} 310 L225 532 L192 532 L180 405 L168 532 L135 532 Z" fill="url(#cloth)" opacity=".94" stroke="#dbeafe" stroke-width="2"/>`;
+      }
+      if (cat === "shorts") {
+        return `<path d="M${180 - hipW/2} 312 L${180 + hipW/2} 312 L215 420 L187 420 L180 355 L173 420 L145 420 Z" fill="url(#cloth)" opacity=".94" stroke="#dbeafe" stroke-width="2"/>`;
+      }
+      if (cat === "skirt") {
+        return `<path d="M${180 - waistW/2} 305 L${180 + waistW/2} 305 L${180 + hipW/2 + 24} 455 L${180 - hipW/2 - 24} 455 Z" fill="url(#cloth)" opacity=".94" stroke="#dbeafe" stroke-width="2"/>`;
+      }
+      if (cat === "dress") {
+        return `<path d="M${180 - topW/2} 128 C${180 - chestW/2} 180 ${180 - waistW/2} 245 ${180 - waistW/2} 305 L${180 - hipW/2 - 35} 485 L${180 + hipW/2 + 35} 485 L${180 + waistW/2} 305 C${180 + waistW/2} 245 ${180 + chestW/2} 180 ${180 + topW/2} 128 Z" fill="url(#cloth)" opacity=".94" stroke="#dbeafe" stroke-width="2"/>`;
+      }
+      if (cat === "jacket") {
+        return `<path d="M${180 - topW/2 - 14} 126 C${180 - chestW/2 - 22} 175 ${180 - waistW/2 - 10} 250 ${180 - waistW/2 - 2} 355 L${180 + waistW/2 + 2} 355 C${180 + waistW/2 + 10} 250 ${180 + chestW/2 + 22} 175 ${180 + topW/2 + 14} 126 Z" fill="url(#cloth)" opacity=".92" stroke="#dbeafe" stroke-width="2"/><path d="M180 138 L180 352" stroke="#0b101a" stroke-width="4" opacity=".45"/>`;
+      }
+      if (cat === "hoodie") {
+        return `<path d="M142 122 C147 92 213 92 218 122 C250 142 258 212 253 348 L107 348 C102 212 110 142 142 122 Z" fill="url(#cloth)" opacity=".94" stroke="#dbeafe" stroke-width="2"/><path d="M150 134 C160 168 200 168 210 134" fill="none" stroke="#0b101a" stroke-width="4" opacity=".4"/>`;
+      }
+      if (cat === "shoes") {
+        return `<ellipse cx="134" cy="535" rx="30" ry="12" fill="url(#cloth)"/><ellipse cx="226" cy="535" rx="30" ry="12" fill="url(#cloth)"/>`;
+      }
+      return `<path d="M${180 - topW/2} 128 C${180 - chestW/2} 175 ${180 - waistW/2} 240 ${180 - waistW/2} 338 L${180 + waistW/2} 338 C${180 + waistW/2} 240 ${180 + chestW/2} 175 ${180 + topW/2} 128 Z" fill="url(#cloth)" opacity=".94" stroke="#dbeafe" stroke-width="2"/>`;
+    }
+
+    function tensionSvg(overlay) {
+      if (!overlay.tension || !overlay.tension.length) return "";
+      const risky = overlay.tension.filter(z => z.status === "tight" || z.status === "close" || z.status === "very loose");
+      return risky.map((z, i) => {
+        const y = { chestCm: 185, waistCm: 270, hipsCm: 345, shoulderCm: 138, inseamCm: 430, armCm: 230 }[z.key] || (180 + i * 35);
+        const color = z.status === "tight" ? "#ff8b8b" : z.status === "close" ? "#ffd28b" : "#b9a3ff";
+        return `<line x1="105" y1="${y}" x2="255" y2="${y}" stroke="${color}" stroke-width="3" stroke-dasharray="7 7" opacity=".85"/>`;
+      }).join("");
+    }
+
+    function bindCurrentTab() {
+      if (state.activeTab === "avatar") bindAvatarForm();
+      if (state.activeTab === "clothing") bindClothingForm();
+      const select = document.getElementById("tryClothing");
+      if (select) select.addEventListener("change", e => state.selectedClothingId = e.target.value);
+    }
+
+    function bindAvatarForm() {
+      const form = document.getElementById("avatarForm");
+      if (!form) return;
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          const body = {
+            displayName: document.getElementById("displayName").value,
+            heightCm: document.getElementById("heightCm").value,
+            weightKg: document.getElementById("weightKg").value,
+            fitPreference: document.getElementById("fitPreference").value,
+            measurements: {
+              chestCm: document.getElementById("chestCm").value,
+              waistCm: document.getElementById("waistCm").value,
+              hipsCm: document.getElementById("hipsCm").value,
+              shoulderCm: document.getElementById("shoulderCm").value,
+              inseamCm: document.getElementById("inseamCm").value,
+              armCm: document.getElementById("armCm").value
+            },
+            images: {
+              selfie: await fileToDataUrl(document.getElementById("selfie").files[0]),
+              front: await fileToDataUrl(document.getElementById("front").files[0]),
+              side: await fileToDataUrl(document.getElementById("side").files[0])
+            }
+          };
+          const data = await api("/api/avatar", { method: "POST", body: JSON.stringify(body) });
+          state.avatar = data.avatar;
+          state.message = "Avatar saved.";
+          state.activeTab = "dashboard";
+          await refresh();
+        } catch (error) { setError(error.message); }
+      });
+    }
+
+    function bindClothingForm() {
+      const form = document.getElementById("clothingForm");
+      if (!form) return;
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          const body = {
+            title: document.getElementById("clothTitle").value,
+            url: document.getElementById("clothUrl").value,
+            brand: document.getElementById("brand").value,
+            barcode: document.getElementById("barcode").value,
+            category: document.getElementById("category").value,
+            material: document.getElementById("material").value,
+            notes: document.getElementById("notes").value,
+            image: await fileToDataUrl(document.getElementById("clothImage").files[0])
+          };
+          const data = await api("/api/clothing", { method: "POST", body: JSON.stringify(body) });
+          state.clothing.unshift(data.item);
+          state.selectedClothingId = data.item.id;
+          state.message = "Clothing added.";
+          state.activeTab = "tryon";
+          render();
+        } catch (error) { setError(error.message); }
+      });
+    }
+
+    async function generateTryOn() {
+      try {
+        const clothingId = state.selectedClothingId || document.getElementById("tryClothing").value;
+        const size = document.getElementById("trySize").value;
+        if (!clothingId) throw new Error("Choose a clothing item first");
+        const data = await api("/api/tryon", { method: "POST", body: JSON.stringify({ clothingId, size }) });
+        state.lastTryOn = data;
+        state.message = "Try-on generated.";
+        await refresh();
+        state.lastTryOn = data;
+        state.activeTab = "tryon";
+        render();
+      } catch (error) { setError(error.message); }
+    }
+
+    function render() {
+      if (!state.user) renderLanding();
+      else renderApp();
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
